@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PHARM 126 — Exam Mode</title>
+  <style>
+    :root {
+      --bg: #0e1117;
+      --card: #141922;
+      --panel: #1a202b;
+      --text: #e8edf5;
+      --muted: #95a2b8;
+      --border: #2a3342;
+      --accent: #7aa2ff;
+      --accent-text: #081021;
+      --good: #4ade80;
+      --good-bg: rgba(74, 222, 128, 0.14);
+      --good-border: rgba(74, 222, 128, 0.65);
+      --bad: #ff6b6b;
+      --bad-bg: rgba(255, 107, 107, 0.14);
+      --bad-border: rgba(255, 107, 107, 0.65);
+      --warn: #fbbf24;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+      color-scheme: dark;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f4f7fb;
+        --card: #ffffff;
+        --panel: #f8fafc;
+        --text: #172033;
+        --muted: #5a6b84;
+        --border: #d7e0ee;
+        --accent: #2563eb;
+        --accent-text: #ffffff;
+        --good: #15803d;
+        --good-bg: #ecfdf3;
+        --good-border: #86efac;
+        --bad: #dc2626;
+        --bad-bg: #fef2f2;
+        --bad-border: #fca5a5;
+        --warn: #b45309;
+        --shadow: 0 12px 32px rgba(17, 24, 39, 0.08);
+        color-scheme: light;
+      }
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .wrap { max-width: 900px; margin: 0 auto; padding: 32px 18px 72px; }
+    header { margin-bottom: 22px; }
+    .kicker {
+      margin: 0 0 8px;
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    h1 { margin: 0 0 8px; font-size: clamp(1.6rem, 4vw, 2.25rem); line-height: 1.15; }
+    .sub { margin: 0; color: var(--muted); }
+    .exam-picker {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    select {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font: inherit;
+      max-width: 100%;
+    }
+    .start {
+      margin-top: 8px;
+      padding: 24px 22px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+    }
+    .start-label {
+      margin: 0 0 6px;
+      color: var(--muted);
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .start h2 { margin: 0 0 8px; font-size: 1.35rem; }
+    .start-desc { margin: 0 0 12px; color: var(--muted); }
+    .start-meta {
+      display: inline-block;
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .info-list { margin: 0 0 18px; padding-left: 20px; color: var(--muted); }
+    .info-list li { margin: 6px 0; }
+    .info-list strong { color: var(--text); }
+    .info-list .muted { color: var(--muted); }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.12s ease, background 0.12s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+    .btn.primary { background: var(--accent); color: var(--accent-text); }
+    .btn.danger { background: var(--bad); color: #fff; border-color: var(--bad); }
+    .btn.ghost { background: transparent; color: var(--text); border-color: var(--border); }
+    .btn:focus-visible, select:focus-visible, summary:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .exam-top {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 0 10px;
+      margin-bottom: 8px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+    .exam-top-left, .exam-top-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-size: 0.88rem;
+      white-space: nowrap;
+    }
+    .pill strong { color: var(--text); }
+    .timer { font-variant-numeric: tabular-nums; font-weight: 700; }
+    .pill.urgent { border-color: var(--bad-border); background: var(--bad-bg); }
+    .pill.urgent .timer { color: var(--bad); }
+    .progress { height: 6px; border-radius: 999px; background: var(--border); overflow: hidden; margin: 0 0 20px; }
+    .progress-fill { height: 100%; width: 0; background: var(--accent); border-radius: 999px; transition: width 0.2s ease; }
+    .section { margin: 26px 0; }
+    .section-head { margin: 0 0 14px; }
+    .section-head h2 { margin: 0 0 4px; font-size: 1.15rem; }
+    .section-head p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+    .question {
+      margin: 14px 0;
+      padding: 18px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+    .qhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+    .qnum {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--panel);
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+    .question h3, .match-prompt { margin: 0 0 12px; font-size: 1.02rem; line-height: 1.45; }
+    .match-item h4 { margin: 0 0 10px; font-size: 1rem; }
+    .options { display: grid; gap: 9px; }
+    .option {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--panel);
+      color: var(--text);
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+    button.option:hover { border-color: var(--accent); background: var(--card); }
+    button.option:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .option.selected { border-color: var(--accent); background: rgba(122, 162, 255, 0.12); }
+    .option.review-option { cursor: default; }
+    .option.correct { border-color: var(--good-border); background: var(--good-bg); }
+    .option.wrong { border-color: var(--bad-border); background: var(--bad-bg); }
+    .letter {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--border);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+    .option.selected .letter { background: var(--accent); color: var(--accent-text); }
+    .option.correct .letter { background: var(--good); color: #052e16; }
+    .option.wrong .letter { background: var(--bad); color: #fff; }
+    .opt-text { flex: 1; min-width: 0; }
+    .tag {
+      display: inline-block;
+      margin-left: 5px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      border: 1px solid currentColor;
+      font-size: 0.7rem;
+      font-weight: 800;
+      vertical-align: 1px;
+      white-space: nowrap;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .badge.correct { color: var(--good); background: var(--good-bg); border-color: var(--good-border); }
+    .badge.wrong { color: var(--bad); background: var(--bad-bg); border-color: var(--bad-border); }
+    .badge.neutral { color: var(--muted); background: var(--panel); border-color: var(--border); }
+    .hint {
+      margin-top: 12px;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      background: var(--panel);
+    }
+    .hint summary {
+      cursor: pointer;
+      padding: 9px 12px;
+      color: var(--muted);
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+    .hint p { margin: 0; padding: 0 12px 11px; color: var(--muted); font-size: 0.9rem; }
+    .answer-line {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--panel);
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    .answer-line div + div { margin-top: 3px; }
+    .answer-line strong { color: var(--text); }
+    .why {
+      margin-top: 12px;
+      padding: 12px;
+      border-left: 3px solid var(--border);
+      border-radius: 8px;
+      background: var(--panel);
+    }
+    .why.correct { border-left-color: var(--good); background: var(--good-bg); }
+    .why.wrong { border-left-color: var(--bad); background: var(--bad-bg); }
+    .why.neutral { border-left-color: var(--muted); }
+    .why p { margin: 5px 0 0; font-size: 0.92rem; }
+    .verdict { font-size: 0.74rem; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; }
+    .verdict.correct { color: var(--good); }
+    .verdict.wrong { color: var(--bad); }
+    .verdict.neutral { color: var(--muted); }
+    .choices {
+      list-style: none;
+      margin: 0 0 14px;
+      padding: 12px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 8px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--panel);
+    }
+    .choices li { display: flex; align-items: baseline; gap: 8px; font-size: 0.9rem; }
+    .choices .letter { width: 24px; height: 24px; font-size: 0.75rem; }
+    .match-set {
+      margin: 14px 0;
+      padding: 18px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+    .set-title { margin: 0 0 12px; font-size: 1.02rem; }
+    .match-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(210px, 0.75fr);
+      gap: 10px 16px;
+      align-items: center;
+      padding: 11px 0;
+      border-top: 1px solid var(--border);
+    }
+    .match-row label { display: grid; gap: 5px; }
+    .match-row .match-prompt { margin: 0; font-size: 0.95rem; }
+    .match-select { width: 100%; }
+    .match-review-item { margin: 14px 0; padding: 16px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; }
+    .review-section { margin-top: 30px; }
+    .submit-row { margin: 26px 0 4px; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+    .result-card {
+      margin-top: 8px;
+      padding: 24px 22px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+    }
+    .final-label { margin: 0 0 6px; color: var(--muted); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; }
+    .result-score { margin: 0; font-size: clamp(2rem, 8vw, 3.5rem); line-height: 1.1; font-weight: 900; color: var(--accent); }
+    .result-note { margin: 8px 0 4px; font-weight: 700; }
+    .result-meta { margin: 0 0 14px; color: var(--muted); font-size: 0.9rem; }
+    .result-breakdown { margin: 0 0 16px; padding: 12px; border-radius: 10px; background: var(--panel); color: var(--muted); font-size: 0.9rem; }
+    .result-breakdown div + div { margin-top: 4px; }
+    .result-breakdown strong { color: var(--text); }
+    .result-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .review-heading { margin: 30px 0 6px; }
+    .review-heading h2 { margin: 0 0 5px; font-size: 1.3rem; }
+    .review-heading p { margin: 0; color: var(--muted); }
+    .foot { margin-top: 36px; color: var(--muted); font-size: 0.8rem; text-align: center; }
+    @media (max-width: 680px) {
+      .wrap { padding-top: 22px; }
+      .match-row { grid-template-columns: 1fr; }
+      .exam-top { align-items: flex-start; }
+      .exam-top-right { width: 100%; justify-content: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <p class="kicker">PHARM 126 · Exam Mode</p>
+      <h1 id="examTitle">Loading exam…</h1>
+      <p class="sub" id="examDesc"></p>
+    </header>
+
+    <div class="exam-picker" id="examPicker" hidden>
+      <label for="examSelect">Mock exam</label>
+      <select id="examSelect"></select>
+    </div>
+
+    <section id="startScreen" class="start" aria-live="polite"></section>
+
+    <section id="examArea" hidden>
+      <div class="exam-top">
+        <div class="exam-top-left">
+          <span class="pill">Answered <strong id="answeredCount">0</strong>/<strong id="totalCount">0</strong></span>
+          <span class="pill" id="timerPill">Time left <span class="timer" id="timerText">--:--</span></span>
+        </div>
+        <div class="exam-top-right">
+          <button type="button" class="btn danger" id="submitTopBtn">Submit exam</button>
+        </div>
+      </div>
+      <div class="progress" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+      <div id="examSections"></div>
+      <div class="submit-row">
+        <button type="button" class="btn danger" id="submitBottomBtn">Submit exam</button>
+      </div>
+    </section>
+
+    <section id="resultArea" hidden>
+      <div class="result-card">
+        <p class="final-label">Exam result</p>
+        <p class="result-score" id="resultScore">0 / 0</p>
+        <p class="result-note" id="resultNote"></p>
+        <p class="result-meta" id="resultMeta"></p>
+        <div class="result-breakdown" id="resultBreakdown"></div>
+        <div class="result-actions">
+          <button type="button" class="btn primary" id="retakeBtn">Retake exam</button>
+        </div>
+      </div>
+      <div class="review-heading">
+        <h2>Review</h2>
+        <p>Explanations are now visible. Correct answers are green; incorrect choices you made are red.</p>
+      </div>
+      <div id="reviewSections"></div>
+    </section>
+
+    <p class="foot">Local JS only. No plugins, no external dependencies, no score sent anywhere.</p>
+  </div>
+
+  <script src="exam-data.js"></script>
+  <script>
+  (() => {
+    "use strict";
+
+    const bank = Array.isArray(window.EXAM_BANK) ? window.EXAM_BANK : [];
+    const $ = (id) => document.getElementById(id);
+
+    const examTitleEl = $("examTitle");
+    const examDescEl = $("examDesc");
+    const examPickerEl = $("examPicker");
+    const examSelectEl = $("examSelect");
+    const startScreenEl = $("startScreen");
+    const examAreaEl = $("examArea");
+    const examSectionsEl = $("examSections");
+    const resultAreaEl = $("resultArea");
+    const answeredCountEl = $("answeredCount");
+    const totalCountEl = $("totalCount");
+    const progressFillEl = $("progressFill");
+    const timerPillEl = $("timerPill");
+    const timerTextEl = $("timerText");
+    const resultScoreEl = $("resultScore");
+    const resultNoteEl = $("resultNote");
+    const resultMetaEl = $("resultMeta");
+    const resultBreakdownEl = $("resultBreakdown");
+    const reviewSectionsEl = $("reviewSections");
+
+    let exam = null;
+    let flatItems = [];
+    let flatById = new Map();
+    let answers = {};
+    let phase = "start"; // start | exam | result
+    let submitted = false;
+    let autoSubmitted = false;
+    let startedAt = 0;
+    let finishedAt = 0;
+    let deadline = 0;
+    let timerId = null;
+    let activeIndex = 0;
+
+    function esc(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function letter(index) {
+      return String.fromCharCode(65 + index);
+    }
+
+    function formatTime(totalSeconds) {
+      const seconds = Math.max(0, Math.floor(totalSeconds));
+      const minutes = Math.floor(seconds / 60);
+      const secs = seconds % 60;
+      return String(minutes).padStart(2, "0") + ":" + String(secs).padStart(2, "0");
+    }
+
+    function sectionItemCount(section) {
+      if (section.type === "mcq") return (section.items || []).length;
+      if (section.type === "matching") {
+        return (section.sets || []).reduce((sum, set) => sum + (set.items || []).length, 0);
+      }
+      return 0;
+    }
+
+    function buildFlatItems() {
+      flatItems = [];
+      if (!exam || !Array.isArray(exam.sections)) {
+        flatById = new Map();
+        return;
+      }
+      for (const section of exam.sections) {
+        if (section.type === "mcq") {
+          for (const item of (section.items || [])) {
+            flatItems.push({
+              ...item,
+              kind: "mcq",
+              sectionId: section.id,
+              sectionTitle: section.title
+            });
+          }
+        } else if (section.type === "matching") {
+          for (const set of (section.sets || [])) {
+            for (const item of (set.items || [])) {
+              flatItems.push({
+                ...item,
+                kind: "matching",
+                sectionId: section.id,
+                sectionTitle: section.title,
+                setId: set.id,
+                setTitle: set.title,
+                choices: set.choices || []
+              });
+            }
+          }
+        }
+      }
+      flatById = new Map();
+      flatItems.forEach((item, index) => {
+        item.number = index + 1;
+        flatById.set(item.id, item);
+      });
+    }
+
+    function isAnswered(item) {
+      const value = answers[item.id];
+      return value !== undefined && value !== null && value !== "";
+    }
+
+    function countAnswered() {
+      return flatItems.filter(isAnswered).length;
+    }
+
+    function clearTimer() {
+      if (timerId !== null) {
+        window.clearInterval(timerId);
+        timerId = null;
+      }
+    }
+
+    function updateProgress() {
+      const total = flatItems.length;
+      const answered = countAnswered();
+      answeredCountEl.textContent = String(answered);
+      totalCountEl.textContent = String(total);
+      progressFillEl.style.width = total ? Math.round((answered / total) * 100) + "%" : "0%";
+    }
+
+    function updateTimer(remainingMs) {
+      if (!deadline) return;
+      const seconds = Math.max(0, Math.ceil((remainingMs ?? (deadline - Date.now())) / 1000));
+      timerTextEl.textContent = formatTime(seconds);
+      timerPillEl.classList.toggle("urgent", seconds <= 300);
+    }
+
+    function tick() {
+      if (phase !== "exam" || submitted) return;
+      const remaining = deadline - Date.now();
+      updateTimer(remaining);
+      if (remaining <= 0) {
+        clearTimer();
+        finishExam(true);
+      }
+    }
+
+    function startTimer() {
+      const minutes = Number(exam.timeLimitMinutes) || 0;
+      timerPillEl.hidden = minutes <= 0;
+      if (minutes <= 0) {
+        deadline = 0;
+        timerTextEl.textContent = "Untimed";
+        timerPillEl.classList.remove("urgent");
+        return;
+      }
+      deadline = Date.now() + minutes * 60000;
+      updateTimer(minutes * 60000);
+      timerId = window.setInterval(tick, 250);
+    }
+
+    function renderStart() {
+      const total = flatItems.length;
+      const minutes = Number(exam.timeLimitMinutes) || 0;
+      const timerText = minutes > 0 ? minutes + "-minute timer" : "no timer";
+
+      startScreenEl.innerHTML = `
+        <p class="start-label">Exam setup</p>
+        <h2>Ready when you are</h2>
+        <p class="start-desc">${esc(exam.description || "")}</p>
+        <div class="start-meta">${total} items · ${exam.sections.length} sections · ${esc(timerText)}</div>
+        <ul class="info-list">
+          ${exam.sections.map((section) => `
+            <li>
+              <strong>${esc(section.title)}</strong> — ${sectionItemCount(section)} items
+              ${section.instructions ? `<br><span class="muted">${esc(section.instructions)}</span>` : ""}
+            </li>
+          `).join("")}
+          <li>Hints can be opened during the exam with “Show hint”; explanations and correct answers appear only after you submit.</li>
+          <li>You may change answers before submitting${minutes > 0 ? `; the exam auto-submits when the timer reaches 00:00` : ""}.</li>
+        </ul>
+        <button type="button" class="btn primary" id="startBtn">Start exam</button>
+      `;
+      const startBtn = $("startBtn");
+      if (startBtn) startBtn.addEventListener("click", startExam);
+    }
+
+    function renderChoices(choices) {
+      return `<ul class="choices">${(choices || []).map((choice) => `
+        <li><span class="letter">${esc(choice.id)}</span><span>${esc(choice.text)}</span></li>
+      `).join("")}</ul>`;
+    }
+
+    function renderMcqExam(section) {
+      const items = section.items || [];
+      return `
+        <section class="section">
+          <div class="section-head">
+            <h2>${esc(section.title)}</h2>
+            <p>${esc(section.instructions || "")}</p>
+          </div>
+          ${items.map((item) => {
+            const itemNumber = flatById.get(item.id)?.number ?? "";
+            const selected = answers[item.id];
+            return `
+              <article class="question">
+                <div class="qhead"><span class="qnum">Question ${itemNumber} of ${flatItems.length}</span></div>
+                <h3>${esc(item.q)}</h3>
+                ${hintMarkup(item.hint)}
+                <div class="options">
+                  ${(item.options || []).map((option, optionIndex) => `
+                    <button type="button" class="option ${selected === optionIndex ? "selected" : ""}" data-item="${esc(item.id)}" data-value="${optionIndex}">
+                      <span class="letter">${letter(optionIndex)}</span>
+                      <span class="opt-text">${esc(option.text)}</span>
+                    </button>
+                  `).join("")}
+                </div>
+              </article>
+            `;
+          }).join("")}
+        </section>
+      `;
+    }
+
+    function renderMatchingExam(section) {
+      return `
+        <section class="section">
+          <div class="section-head">
+            <h2>${esc(section.title)}</h2>
+            <p>${esc(section.instructions || "")}</p>
+          </div>
+          ${(section.sets || []).map((set) => `
+            <div class="match-set">
+              <h3 class="set-title">${esc(set.title)}</h3>
+              ${renderChoices(set.choices)}
+              ${(set.items || []).map((item) => {
+                const itemNumber = flatById.get(item.id)?.number ?? "";
+                const selected = answers[item.id] ?? "";
+                return `
+                  <div class="match-row">
+                    <label for="select-${esc(item.id)}">
+                      <span class="qnum">Question ${itemNumber} of ${flatItems.length}</span>
+                      <span class="match-prompt">${esc(item.prompt)}</span>
+                    </label>
+                    <select id="select-${esc(item.id)}" class="match-select" data-item="${esc(item.id)}">
+                      <option value="">— Choose —</option>
+                      ${(set.choices || []).map((choice) => `
+                        <option value="${esc(choice.id)}" ${selected === choice.id ? "selected" : ""}>${esc(choice.id)} — ${esc(choice.text)}</option>
+                      `).join("")}
+                    </select>
+                    ${hintMarkup(item.hint)}
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          `).join("")}
+        </section>
+      `;
+    }
+
+    function renderExam() {
+      const minutes = Number(exam.timeLimitMinutes) || 0;
+      timerPillEl.hidden = minutes <= 0;
+      totalCountEl.textContent = String(flatItems.length);
+      examSectionsEl.innerHTML = (exam.sections || []).map((section) => {
+        if (section.type === "mcq") return renderMcqExam(section);
+        if (section.type === "matching") return renderMatchingExam(section);
+        return "";
+      }).join("");
+    }
+
+    function hintMarkup(hint) {
+      if (!hint) return "";
+      return `<details class="hint"><summary>Show hint</summary><p>${esc(hint)}</p></details>`;
+    }
+
+    function statusFor(scored) {
+      if (!scored.answered) return { cls: "neutral", label: "Unanswered" };
+      return scored.correct ? { cls: "correct", label: "Correct" } : { cls: "wrong", label: "Incorrect" };
+    }
+
+    function renderReviewMcq(section, scoredByItem) {
+      return `
+        <section class="section review-section">
+          <div class="section-head"><h2>${esc(section.title)}</h2></div>
+          ${(section.items || []).map((item) => {
+            const scored = scoredByItem.get(item.id);
+            const status = statusFor(scored);
+            const itemNumber = flatById.get(item.id)?.number ?? "";
+            const selected = scored.value;
+            const correct = item.answer;
+            const correctText = `${letter(correct)}. ${esc(item.options?.[correct]?.text ?? "")}`;
+            const selectedText = Number.isInteger(selected)
+              ? `${letter(selected)}. ${esc(item.options?.[selected]?.text ?? "")}`
+              : "Not answered";
+            return `
+              <article class="question">
+                <div class="qhead">
+                  <span class="qnum">Question ${itemNumber}</span>
+                  <span class="badge ${status.cls}">${status.label}</span>
+                </div>
+                <h3>${esc(item.q)}</h3>
+                <div class="options">
+                  ${(item.options || []).map((option, optionIndex) => {
+                    const isCorrect = optionIndex === correct;
+                    const isSelected = selected === optionIndex;
+                    const classes = ["option", "review-option"];
+                    if (isCorrect) classes.push("correct");
+                    if (isSelected) classes.push("selected");
+                    if (isSelected && !isCorrect) classes.push("wrong");
+                    const tags = [];
+                    if (isCorrect) tags.push('<span class="tag">Correct</span>');
+                    if (isSelected) tags.push('<span class="tag">Your pick</span>');
+                    return `
+                      <div class="${classes.join(" ")}">
+                        <span class="letter">${letter(optionIndex)}</span>
+                        <span class="opt-text">${esc(option.text)}${tags.join("")}</span>
+                      </div>
+                    `;
+                  }).join("")}
+                </div>
+                <div class="answer-line">
+                  <div><strong>Your answer:</strong> ${selectedText}</div>
+                  <div><strong>Correct answer:</strong> ${correctText}</div>
+                </div>
+                ${hintMarkup(item.hint)}
+                <div class="why ${status.cls}">
+                  <span class="verdict ${status.cls}">${status.label}</span>
+                  <p>${esc(item.why || "No explanation provided.")}</p>
+                </div>
+              </article>
+            `;
+          }).join("")}
+        </section>
+      `;
+    }
+
+    function renderReviewMatching(section, scoredByItem) {
+      return `
+        <section class="section review-section">
+          <div class="section-head"><h2>${esc(section.title)}</h2></div>
+          ${(section.sets || []).map((set) => {
+            const choiceText = new Map((set.choices || []).map((choice) => [choice.id, choice.text]));
+            return `
+              <div class="match-set">
+                <h3 class="set-title">${esc(set.title)}</h3>
+                ${renderChoices(set.choices)}
+                ${(set.items || []).map((item) => {
+                  const scored = scoredByItem.get(item.id);
+                  const status = statusFor(scored);
+                  const itemNumber = flatById.get(item.id)?.number ?? "";
+                  const chosen = scored.value;
+                  const yourText = chosen ? `${esc(chosen)} — ${esc(choiceText.get(chosen) || "")}` : "Not answered";
+                  const correctText = `${esc(item.answer)} — ${esc(choiceText.get(item.answer) || "")}`;
+                  return `
+                    <article class="match-review-item">
+                      <div class="qhead">
+                        <span class="qnum">Question ${itemNumber}</span>
+                        <span class="badge ${status.cls}">${status.label}</span>
+                      </div>
+                      <h4>${esc(item.prompt)}</h4>
+                      <div class="answer-line">
+                        <div><strong>Your answer:</strong> ${yourText}</div>
+                        <div><strong>Correct answer:</strong> ${correctText}</div>
+                      </div>
+                      ${hintMarkup(item.hint)}
+                      <div class="why ${status.cls}">
+                        <span class="verdict ${status.cls}">${status.label}</span>
+                        <p>${esc(item.why || "No explanation provided.")}</p>
+                      </div>
+                    </article>
+                  `;
+                }).join("")}
+              </div>
+            `;
+          }).join("")}
+        </section>
+      `;
+    }
+
+    function renderResult() {
+      const scored = flatItems.map((item) => {
+        const value = answers[item.id];
+        const answered = isAnswered(item);
+        const correct = item.kind === "mcq"
+          ? value === item.answer
+          : value === item.answer;
+        return { item, value, answered, correct };
+      });
+      const scoredByItem = new Map(scored.map((entry) => [entry.item.id, entry]));
+      const score = scored.filter((entry) => entry.correct).length;
+      const total = flatItems.length;
+      const percent = total ? Math.round((score / total) * 100) : 0;
+
+      resultScoreEl.textContent = `${score} / ${total} (${percent}%)`;
+      resultNoteEl.textContent = autoSubmitted
+        ? "Time expired — the exam was submitted automatically."
+        : "Exam submitted.";
+      const elapsedSeconds = startedAt ? Math.max(0, Math.floor((finishedAt - startedAt) / 1000)) : 0;
+      resultMetaEl.textContent = `Answered ${countAnswered()} of ${total} · Time used ${formatTime(elapsedSeconds)}`;
+      resultBreakdownEl.innerHTML = (exam.sections || []).map((section) => {
+        const sectionItems = flatItems.filter((item) => item.sectionId === section.id);
+        const sectionScore = sectionItems.filter((item) => scoredByItem.get(item.id)?.correct).length;
+        return `<div><strong>${esc(section.title)}:</strong> ${sectionScore}/${sectionItems.length}</div>`;
+      }).join("");
+
+      reviewSectionsEl.innerHTML = (exam.sections || []).map((section) => {
+        if (section.type === "mcq") return renderReviewMcq(section, scoredByItem);
+        if (section.type === "matching") return renderReviewMatching(section, scoredByItem);
+        return "";
+      }).join("");
+    }
+
+    function loadExam(index) {
+      clearTimer();
+      activeIndex = index;
+      exam = bank[index] || null;
+      phase = "start";
+      submitted = false;
+      autoSubmitted = false;
+      answers = {};
+      startedAt = 0;
+      finishedAt = 0;
+      deadline = 0;
+
+      if (!exam) {
+        examTitleEl.textContent = "Exam";
+        examDescEl.textContent = "No exam data found.";
+        startScreenEl.innerHTML = "<p class=\"start-desc\">Add an exam to exam-data.js.</p>";
+        examPickerEl.hidden = true;
+        examAreaEl.hidden = true;
+        resultAreaEl.hidden = true;
+        flatItems = [];
+        flatById = new Map();
+        return;
+      }
+
+      buildFlatItems();
+      examTitleEl.textContent = exam.title || "Exam";
+      examDescEl.textContent = exam.description || "";
+      document.title = `${exam.title || "Exam"} — PHARM 126`;
+      if (examPickerEl && !examPickerEl.hidden) examSelectEl.value = String(index);
+      startScreenEl.hidden = false;
+      examAreaEl.hidden = true;
+      resultAreaEl.hidden = true;
+      renderStart();
+      updateProgress();
+    }
+
+    function startExam() {
+      if (!exam || !flatItems.length) return;
+      clearTimer();
+      answers = {};
+      submitted = false;
+      autoSubmitted = false;
+      phase = "exam";
+      startedAt = Date.now();
+      finishedAt = 0;
+      startScreenEl.hidden = true;
+      resultAreaEl.hidden = true;
+      examAreaEl.hidden = false;
+      renderExam();
+      updateProgress();
+      startTimer();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function requestSubmit() {
+      if (submitted || phase !== "exam") return;
+      const remaining = flatItems.length - countAnswered();
+      if (remaining > 0) {
+        const ok = window.confirm(
+          `You still have ${remaining} unanswered item${remaining === 1 ? "" : "s"}. Submit anyway?`
+        );
+        if (!ok) return;
+      }
+      finishExam(false);
+    }
+
+    function finishExam(auto) {
+      if (submitted) return;
+      clearTimer();
+      submitted = true;
+      autoSubmitted = Boolean(auto);
+      phase = "result";
+      finishedAt = Date.now();
+      examAreaEl.hidden = true;
+      startScreenEl.hidden = true;
+      resultAreaEl.hidden = false;
+      renderResult();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function onExamClick(event) {
+      if (submitted || phase !== "exam") return;
+      const button = event.target.closest("button.option");
+      if (!button) return;
+      const itemId = button.dataset.item;
+      const value = Number(button.dataset.value);
+      if (!itemId || !Number.isInteger(value)) return;
+      answers[itemId] = value;
+      const buttons = examSectionsEl.querySelectorAll("button.option");
+      buttons.forEach((candidate) => {
+        if (candidate.dataset.item !== itemId) return;
+        candidate.classList.toggle("selected", Number(candidate.dataset.value) === value);
+      });
+      updateProgress();
+    }
+
+    function onExamChange(event) {
+      if (submitted || phase !== "exam") return;
+      const select = event.target.closest("select.match-select");
+      if (!select) return;
+      const itemId = select.dataset.item;
+      if (!itemId) return;
+      if (select.value) answers[itemId] = select.value;
+      else delete answers[itemId];
+      updateProgress();
+    }
+
+    function setupPicker() {
+      if (bank.length <= 1) {
+        examPickerEl.hidden = true;
+        return;
+      }
+      examPickerEl.hidden = false;
+      examSelectEl.innerHTML = bank.map((entry, index) =>
+        `<option value="${index}">${esc(entry.title || `Exam ${index + 1}`)}</option>`
+      ).join("");
+      examSelectEl.value = String(activeIndex);
+      examSelectEl.addEventListener("change", () => {
+        const nextIndex = Number(examSelectEl.value);
+        if (phase === "exam" && !submitted) {
+          const ok = window.confirm("Switch exams and discard your current answers?");
+          if (!ok) {
+            examSelectEl.value = String(activeIndex);
+            return;
+          }
+        }
+        loadExam(nextIndex);
+      });
+    }
+
+    examSectionsEl.addEventListener("click", onExamClick);
+    examAreaEl.addEventListener("change", onExamChange);
+    $("submitTopBtn").addEventListener("click", requestSubmit);
+    $("submitBottomBtn").addEventListener("click", requestSubmit);
+    $("retakeBtn").addEventListener("click", startExam);
+
+    if (!bank.length) {
+      loadExam(0);
+    } else {
+      setupPicker();
+      loadExam(0);
+    }
+  })();
+  </script>
+</body>
+</html>
